@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perplexity Explorer | Botanical Language Model Journey</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Petal Particle Canvas for Explosive Blooming Effect -->
+  <canvas id="petalCanvas" class="petal-canvas"></canvas>
+
+  <div class="site-wrapper">
+    <!-- Header / Botanical Hero -->
+    <header class="hero-header">
+      <div class="hero-badge">
+        <span class="leaf-icon">🌿</span> Language Models & Information Theory
+      </div>
+      <h1 class="hero-title">
+        Perplexity <span class="title-highlight">Explorer</span>
+      </h1>
+      <p class="hero-subtitle">
+        How surprised is a Language Model by what you write? Journey token by token through conditional probability, inverse surprise 1/P, and the branching factor of text.
+      </p>
+
+      <!-- Navigation Pills -->
+      <nav class="nav-pills">
+        <a href="#token-reader" class="nav-pill active">
+          <span class="pill-dot">🌱</span> 1. Token-by-Token Reader
+        </a>
+        <a href="#try-by-hand" class="nav-pill">
+          <span class="pill-dot">🌸</span> 2. Try It By Hand (Sandbox)
+        </a>
+        <a href="#formula-breakdown" class="nav-pill">
+          <span class="pill-dot">📐</span> 3. Step-by-Step Perplexity Calculation
+        </a>
+        <a href="#predict-next" class="nav-pill">
+          <span class="pill-dot">🔮</span> 4. Top 8 Next Predictions
+        </a>
+      </nav>
+
+      <!-- Audio Mute/Unmute Toggle for Bloom Chimes -->
+      <div class="audio-control-bar">
+        <button id="soundToggleBtn" class="sound-toggle-btn" title="Toggle flower blooming sound effects">
+          <span class="sound-icon">🔔</span> <span class="sound-text">Sound Effects: On</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- SECTION 1: Token-by-Token Sentence Reader -->
+    <section id="token-reader" class="content-section">
+      <div class="section-header">
+        <div class="section-tag">Interactive Reader</div>
+        <h2 class="section-title">1. Token-by-Token Sentence Explorer</h2>
+        <p class="section-desc">
+          The website reads your sentence one token at a time. For each token, the model evaluates:
+          <strong class="highlight-quote">“How likely did I think this token was, given the tokens before it?”</strong>
+          <br>
+          <span style="font-size: 0.92rem; color: var(--primary-forest); margin-top: 4px; display: inline-block;">
+            🌿 <em>Note: The first token is predicted from the model's start marker (<code>&lt;s&gt;</code>), so every token gets a real probability!</em>
+          </span>
+        </p>
+      </div>
+
+      <!-- Preset Selector & Sentence Input Card (with creeping vine along border) -->
+      <div class="card card-emerald">
+        <div class="box-vine box-vine-tl"></div>
+        <div class="box-vine box-vine-tr"></div>
+
+        <div class="card-header-flex">
+          <label for="sentenceInput" class="input-label">
+            <span class="icon">✍️</span> Enter a sentence or choose an example:
+          </label>
+          <div class="preset-group">
+            <span class="preset-label">Presets:</span>
+            <button class="preset-chip active" data-preset="python">🐍 I love Python</button>
+            <button class="preset-chip" data-preset="coffee">☕ Warm Coffee</button>
+            <button class="preset-chip" data-preset="cat">🐱 Cat on Mat</button>
+            <button class="preset-chip" data-preset="moon">🌕 Astronaut on Moon</button>
+            <button class="preset-chip" data-preset="elephant">🐘 Flying Elephants (Wild Surprisal)</button>
+          </div>
+        </div>
+
+        <div class="input-action-row">
+          <input type="text" id="sentenceInput" class="sentence-input" 
+                 value="I love Python" 
+                 placeholder="Type any sentence here to inspect token probabilities..." />
+          
+          <!-- Flower Blooming Button: Tokenize & Analyze -->
+          <button id="analyzeBtn" class="flower-btn flower-btn-primary" title="Click to bloom & tokenize sentence!">
+            <div class="flower-bud-wrapper">
+              <div class="bud-calyx"></div>
+              <div class="bud-petals"></div>
+              <div class="bloomed-flower">
+                <span class="petal p1"></span><span class="petal p2"></span>
+                <span class="petal p3"></span><span class="petal p4"></span>
+                <span class="petal p5"></span><span class="petal p6"></span>
+                <span class="petal p7"></span><span class="petal p8"></span>
+                <span class="flower-core"></span>
+              </div>
+            </div>
+            <span class="btn-text">Bloom & Read</span>
+          </button>
+        </div>
+
+        <!-- Reader Controls -->
+        <div class="reader-toolbar">
+          <div class="playback-controls">
+            <button id="prevTokenBtn" class="flower-btn flower-btn-sm" title="Step backward">
+              <span class="flower-mini-bud"></span>
+              <span class="btn-text">⏮️ Previous</span>
+            </button>
+            <button id="playPauseBtn" class="flower-btn flower-btn-sm flower-btn-accent" title="Auto-advance tokens">
+              <span class="flower-mini-bud"></span>
+              <span class="btn-text" id="playBtnText">▶️ Auto Play</span>
+            </button>
+            <button id="nextTokenBtn" class="flower-btn flower-btn-sm" title="Step forward to next token">
+              <span class="flower-mini-bud"></span>
+              <span class="btn-text">Next ⏭️</span>
+            </button>
+            <button id="resetReaderBtn" class="flower-btn flower-btn-sm flower-btn-ghost" title="Reset reader to beginning">
+              <span class="flower-mini-bud"></span>
+              <span class="btn-text">🔄 Reset</span>
+            </button>
+          </div>
+
+          <div class="speed-control">
+            <label for="speedSelect" class="speed-label">Speed:</label>
+            <select id="speedSelect" class="styled-select">
+              <option value="1500">Slow (1.5s)</option>
+              <option value="900" selected>Normal (0.9s)</option>
+              <option value="450">Fast (0.45s)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Token Ribbon Visualization -->
+        <div class="token-ribbon-container">
+          <div class="ribbon-label">Sentence Tokens (Click any token to inspect its probability & surprisal):</div>
+          <div id="tokenRibbon" class="token-ribbon">
+            <!-- Tokens rendered dynamically by JS -->
+          </div>
+          <div class="ribbon-legend">
+            <span class="legend-item"><span class="legend-dot dot-green"></span> Expected (P ≥ 0.05)</span>
+            <span class="legend-item"><span class="legend-dot dot-amber"></span> Moderate (0.005 ≤ P &lt; 0.05)</span>
+            <span class="legend-item"><span class="legend-dot dot-coral"></span> Surprising / Rare (P &lt; 0.005)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Model Thought Bubble & Step-by-Step Calculation Dashboard -->
+      <div class="reader-dashboard-grid">
+        <!-- Model Voice Card -->
+        <div class="card card-white model-thought-card">
+          <div class="box-vine box-vine-tl"></div>
+          <div class="card-badge-header">
+            <span class="botanical-avatar">🌸</span>
+            <div>
+              <h3 class="card-mini-title">Language Model's Internal Monologue</h3>
+              <span class="model-step-indicator" id="stepIndicator">Token 1 of 3</span>
+            </div>
+          </div>
+
+          <div class="thought-bubble" id="thoughtBubble">
+            <p class="thought-lead">
+              Evaluating token <span class="token-pill-badge" id="currentTokenBadge">"I"</span>:
+            </p>
+            <blockquote class="thought-quote" id="modelQuote">
+              “How likely did I think this token was, given the tokens before it?”
+            </blockquote>
+
+            <div class="prediction-distribution-box">
+              <div class="dist-title">Top Candidates Considered At This Position:</div>
+              <div class="dist-bars" id="distBars">
+                <!-- Distribution bars populated by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CLEAN STEP-BY-STEP CALCULATION CARD -->
+        <div class="card step-calc-card">
+          <div class="box-vine box-vine-tr"></div>
+          
+          <div class="notebook-header">
+            <h3 class="notebook-title">
+              <span>📝</span> Step-by-Step Calculation
+            </h3>
+            <span class="notebook-badge">Current Step</span>
+          </div>
+
+          <div class="step-calc-lines">
+            <!-- Step 1: Inverse probability -->
+            <div class="step-calc-row">
+              <span class="step-calc-label">Step 1: Calculate 1 / P for this token</span>
+              <div class="step-calc-math" id="paperStep1">
+                P("I") = 0.00802 &nbsp;→&nbsp; <strong>1 / P = 124.7</strong>
+              </div>
+            </div>
+
+            <!-- Step 2: Multiply with previous -->
+            <div class="step-calc-row">
+              <span class="step-calc-label">Step 2: Multiply all 1 / P values so far</span>
+              <div class="step-calc-math" id="paperStep2">
+                124.7 = <strong>124.7</strong>
+              </div>
+            </div>
+
+            <!-- Step 3: N-th root -->
+            <div class="step-calc-row">
+              <span class="step-calc-label">Step 3: Take the N-th root (N = 1)</span>
+              <div class="step-calc-math" id="paperStep3">
+                (124.7)^(1/1) = <strong>124.7</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Final result box -->
+          <div class="step-calc-result-box">
+            <div style="font-size: 0.82rem; color: #536b58; font-weight: 600; text-transform: uppercase;">
+              Perplexity at this token
+            </div>
+            <div class="step-calc-result-val" id="paperResultPPL">124.7</div>
+            <div class="step-calc-result-expl" id="paperResultExpl">
+              Equivalent to guessing uniformly between ~125 words.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: What does the model predict next? (Top 8 Tokens) -->
+    <section id="predict-next" class="content-section">
+      <div class="section-header">
+        <div class="section-tag">Next-Token Prediction</div>
+        <h2 class="section-title">What does the model predict next?</h2>
+        <p class="section-desc">
+          The top 8 tokens the model thinks could come right after your sentence, along with their assigned probabilities.
+          <em>(Click any token to append it to your sentence!)</em>
+        </p>
+      </div>
+
+      <div class="card card-emerald">
+        <div class="box-vine box-vine-tl"></div>
+        <div class="box-vine box-vine-tr"></div>
+
+        <div class="top-next-header">
+          <div class="top-next-title">
+            <span>🔮</span> Predictions following: <strong id="nextContextPreview">"I love Python"</strong>
+          </div>
+          <span class="top-next-sub">Top 8 candidates sorted by likelihood</span>
+        </div>
+
+        <div class="top-next-grid" id="topNextGrid">
+          <!-- Populated dynamically with the top 8 predictions -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: Try It By Hand (Sandbox) -->
+    <section id="try-by-hand" class="content-section">
+      <div class="section-header">
+        <div class="section-tag">Interactive Sandbox</div>
+        <h2 class="section-title">2. Try It By Hand: Custom Token & Probability Lab</h2>
+        <p class="section-desc">
+          Type your own probability and token! You can add up to <strong>15 tokens max</strong>.
+          By default, <strong>three token and probability boxes</strong> are shown below, with an <strong>Add Token</strong> button and a live calculation table.
+        </p>
+      </div>
+
+      <div class="card card-emerald">
+        <div class="box-vine box-vine-tl"></div>
+        <div class="box-vine box-vine-tr"></div>
+
+        <div class="sandbox-controls-bar">
+          <div class="token-count-display">
+            <span class="flower-icon-leaf">🌿</span> Tokens in garden: 
+            <strong id="tokenCountBadge">3</strong> / 15 max
+          </div>
+
+          <!-- Quick presets for the sandbox -->
+          <div class="sandbox-presets">
+            <span class="preset-label">Quick Setups:</span>
+            <button class="pill-btn active" id="presetPythonBtn" title="Load I love Python (0.00802, 0.01953, 6.39e-5)">🐍 'I love Python' Example</button>
+            <button class="pill-btn" id="presetLowPPLBtn" title="High probabilities = low perplexity">🌟 Predictable (Low PPL)</button>
+            <button class="pill-btn" id="presetDiceBtn" title="6-sided fair dice roll (P=1/6 each)">🎲 Fair Dice (PPL=6)</button>
+            <button class="pill-btn" id="resetSandboxBtn" title="Reset to default 3 tokens">🌱 Reset to 3</button>
+          </div>
+        </div>
+
+        <!-- Token Input Rows Container (Default 3 tokens) -->
+        <div id="tokenInputsContainer" class="token-inputs-container">
+          <!-- Populated with 3 initial token rows -->
+        </div>
+
+        <!-- Add Token Flower Button (crazy bloom animation!) -->
+        <div class="add-token-wrapper">
+          <button id="addTokenBtn" class="flower-btn flower-btn-bloom" title="Bloom a new token into the garden! (Max 15)">
+            <div class="flower-bud-wrapper">
+              <div class="bud-calyx"></div>
+              <div class="bud-petals"></div>
+              <div class="bloomed-flower">
+                <span class="petal p1"></span><span class="petal p2"></span>
+                <span class="petal p3"></span><span class="petal p4"></span>
+                <span class="petal p5"></span><span class="petal p6"></span>
+                <span class="petal p7"></span><span class="petal p8"></span>
+                <span class="flower-core"></span>
+              </div>
+            </div>
+            <span class="btn-text">🌸 Add Token</span>
+          </button>
+          <span class="token-limit-msg" id="tokenLimitMsg"></span>
+        </div>
+
+        <!-- Dynamic Calculation Table Below -->
+        <div class="table-card">
+          <div class="box-vine box-vine-tr"></div>
+          
+          <div class="table-header-flex">
+            <h3 class="table-title">📊 Token-by-Token Calculation Table</h3>
+          </div>
+
+          <div class="table-responsive">
+            <table class="ppl-table" id="pplTable">
+              <thead>
+                <tr>
+                  <th style="width: 50px;">#</th>
+                  <th>Token</th>
+                  <th>Probability P</th>
+                  <th>1 / P</th>
+                  <th>Running PPL</th>
+                </tr>
+              </thead>
+              <tbody id="pplTableBody">
+                <!-- Dynamically updated by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Step-by-Step Arithmetic Card for the custom table -->
+          <div class="calculation-breakdown" id="sandboxStepCard">
+            <h4 style="color: var(--primary-deep-green); margin-bottom: 8px; font-family: var(--font-serif); font-size: 1.15rem;">
+              ✍️ Exact Step-by-Step Calculation For Your Tokens:
+            </h4>
+            <div class="math-steps-list" id="sandboxMathSteps">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Summary Metrics Cards -->
+          <div class="sandbox-summary-grid">
+            <div class="metric-card">
+              <div class="metric-label">Tokens Count (N)</div>
+              <div class="metric-value" id="summaryN">3</div>
+              <div class="metric-sub">Step 2: Total tokens count</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Product of All 1/P Values</div>
+              <div class="metric-value font-mono" id="summaryJoint">9.99e+7</div>
+              <div class="metric-sub">Step 1: Multiply all 1/P</div>
+            </div>
+
+            <div class="metric-card metric-card-featured">
+              <div class="featured-badge">RESULT</div>
+              <div class="metric-label">Sequence Perplexity (PPL)</div>
+              <div class="metric-value-huge" id="summaryPPL">464.1</div>
+              <div class="metric-sub" id="summaryPPLDesc">
+                Step 3: (9.99e+7)^(1/3) ≈ 464.1
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: Manual Step-by-Step Way to Calculate It -->
+    <section id="formula-breakdown" class="content-section">
+      <div class="section-header">
+        <div class="section-tag">Educational Guide</div>
+        <h2 class="section-title">3. The Step-by-Step Way to Calculate Perplexity</h2>
+        <p class="section-desc">
+          Perplexity is the geometric mean of the inverse probabilities of each token.
+          <br>
+          A low probability means a <strong>big 1/P</strong>, which pushes perplexity up. 
+          <strong>Lower perplexity = the model found the sentence less surprising.</strong>
+        </p>
+      </div>
+
+      <div class="card card-white">
+        <div class="box-vine box-vine-tl"></div>
+        <div class="box-vine box-vine-tr"></div>
+
+        <!-- Clean, Human-Readable Formula Display -->
+        <div class="formula-box formula-box-golden" style="padding: 22px; text-align: center;">
+          <div style="font-size: 0.95rem; font-weight: 700; color: #7d6347; text-transform: uppercase; margin-bottom: 8px;">
+            The Perplexity Formula
+          </div>
+          
+          <div class="human-formula-display">
+            <span>Perplexity</span>
+            <span class="formula-op">=</span>
+            <span class="formula-bracket">(</span>
+            <span class="formula-fraction"><span class="fraction-num">1</span><span class="fraction-den">P₁</span></span>
+            <span class="formula-op">×</span>
+            <span class="formula-fraction"><span class="fraction-num">1</span><span class="fraction-den">P₂</span></span>
+            <span class="formula-op">×</span>
+            <span style="font-size: 1.2rem; padding: 0 4px; color: #536b58;">…</span>
+            <span class="formula-op">×</span>
+            <span class="formula-fraction"><span class="fraction-num">1</span><span class="fraction-den">Pₙ</span></span>
+            <span class="formula-bracket">)</span>
+            <span class="formula-exp">1 / N</span>
+          </div>
+
+          <div style="font-size: 0.9rem; color: #536b58; margin-top: 8px;">
+            (The first token is predicted from the model's start marker, so every token gets a real probability.)
+          </div>
+        </div>
+
+        <!-- The Canonical Example Table from the prompt -->
+        <div style="margin: 24px 0;">
+          <h3 class="card-mini-title" style="margin-bottom: 12px;">
+            Example Sentence: <span style="font-family: var(--font-mono); color: var(--primary-leaf);">"I love Python"</span>
+          </h3>
+          <div class="table-responsive">
+            <table class="ppl-table" style="max-width: 650px;">
+              <thead>
+                <tr>
+                  <th style="width: 50px;">#</th>
+                  <th>Token</th>
+                  <th>Probability P</th>
+                  <th>1 / P</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1</strong></td>
+                  <td class="td-token font-mono">I</td>
+                  <td>0.00802</td>
+                  <td class="td-inverse">124.7</td>
+                </tr>
+                <tr>
+                  <td><strong>2</strong></td>
+                  <td class="td-token font-mono">␣love</td>
+                  <td>0.01953</td>
+                  <td class="td-inverse">51.21</td>
+                </tr>
+                <tr>
+                  <td><strong>3</strong></td>
+                  <td class="td-token font-mono">␣Python</td>
+                  <td>6.39e-5</td>
+                  <td class="td-inverse">15650</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Clean Step-by-Step Educational Stepper -->
+        <div class="manual-steps-container">
+          
+          <!-- STEP 1 -->
+          <div class="manual-step-item">
+            <div class="step-marker">
+              <span class="step-num">1</span>
+              <span class="step-stem"></span>
+            </div>
+            <div class="step-content">
+              <h3 class="step-title">Step 1: Multiply all the 1/P values</h3>
+              <p>
+                Multiply the inverse probabilities of every token together:
+              </p>
+              <div class="formula-box">
+                124.7 × 51.21 × 15,650 = <strong>99,936,750</strong> &nbsp;(≈ 9.99e+7)
+              </div>
+              <p style="color: var(--text-muted); font-size: 0.92rem;">
+                Notice that token 3 (<code>␣Python</code>) had a low probability (0.0000639), which made its 1/P huge (15,650). That large surprise pushes this product up.
+              </p>
+            </div>
+          </div>
+
+          <!-- STEP 2 -->
+          <div class="manual-step-item">
+            <div class="step-marker">
+              <span class="step-num">2</span>
+              <span class="step-stem"></span>
+            </div>
+            <div class="step-content">
+              <h3 class="step-title">Step 2: Count the tokens</h3>
+              <p>
+                Count the total number of tokens in the sequence:
+              </p>
+              <div class="formula-box">
+                N = <strong>3</strong> tokens
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 3 -->
+          <div class="manual-step-item">
+            <div class="step-marker">
+              <span class="step-num">3</span>
+              <span class="step-stem"></span>
+            </div>
+            <div class="step-content">
+              <h3 class="step-title">Step 3: Take the N-th root</h3>
+              <p>
+                Raise the multiplied product to the power of 1/N (the cube root since N = 3):
+              </p>
+              <div class="formula-box formula-box-golden">
+                (9.99e+7)^(1/3) = <strong>464.1</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- INTERPRETATION -->
+          <div class="manual-step-item">
+            <div class="step-marker">
+              <span class="step-num">🌸</span>
+            </div>
+            <div class="step-content">
+              <h3 class="step-title">Final Result & Interpretation</h3>
+              <div class="callout callout-success">
+                <span class="callout-icon">🎉</span>
+                <div>
+                  <strong style="font-size: 1.15rem;">Perplexity ≈ 464.1</strong>
+                  <br>
+                  <em>On average, the model was as unsure as choosing between about <strong>464.1 equally likely tokens</strong> at each position.</em>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Custom Step Generator Button -->
+        <div class="manual-interactive-calc">
+          <div class="calc-prompt">
+            Want to see these exact 3 steps written out for whatever you typed in Section 2?
+          </div>
+          <button id="calcMyCustomBtn" class="flower-btn flower-btn-bloom" title="Generate custom math breakdown">
+            <div class="flower-bud-wrapper">
+              <div class="bud-calyx"></div>
+              <div class="bud-petals"></div>
+              <div class="bloomed-flower">
+                <span class="petal p1"></span><span class="petal p2"></span>
+                <span class="petal p3"></span><span class="petal p4"></span>
+                <span class="petal p5"></span><span class="petal p6"></span>
+                <span class="petal p7"></span><span class="petal p8"></span>
+                <span class="flower-core"></span>
+              </div>
+            </div>
+            <span class="btn-text">🌸 Show My Custom Math Steps</span>
+          </button>
+          
+          <div id="customCalculationBox" class="custom-math-output" style="display: none;">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: Core Intuition & Meaning -->
+    <section id="intuition" class="content-section">
+      <div class="section-header">
+        <div class="section-tag">Deep Intuition</div>
+        <h2 class="section-title">4. What Does Perplexity Really Mean?</h2>
+        <p class="section-desc">
+          Perplexity is the single most widely used evaluation metric for language models. Here is why:
+        </p>
+      </div>
+
+      <div class="intuition-cards-grid">
+        <!-- Card 1: Branching Factor -->
+        <div class="card card-white intuition-card">
+          <div class="box-vine box-vine-tl"></div>
+          <div class="card-icon-header">🎲</div>
+          <h3 class="card-mini-title">The "Branching Factor" Metaphor</h3>
+          <p>
+            Think of perplexity as how many choices a model is juggling.
+            If a model has a perplexity of <strong>10</strong>, it means it was as confused as if it had to choose uniformly between <strong>10 equally likely words</strong> at every step.
+          </p>
+          <div class="mini-scale">
+            <div class="scale-point point-good"><strong>PPL = 1</strong><br>Absolute certainty (100% sure of every token)</div>
+            <div class="scale-point point-fair"><strong>PPL = 15 – 35</strong><br>Modern LLMs on typical human text</div>
+            <div class="scale-point point-bad"><strong>PPL = 32,000+</strong><br>Random guessing across full vocabulary</div>
+          </div>
+        </div>
+
+        <!-- Card 2: Lower is Better -->
+        <div class="card card-white intuition-card">
+          <div class="box-vine box-vine-tr"></div>
+          <div class="card-icon-header">📉</div>
+          <h3 class="card-mini-title">Lower Perplexity = Better Model</h3>
+          <p>
+            Perplexity directly measures uncertainty. A lower perplexity means:
+          </p>
+          <ul class="botanical-list">
+            <li>The model assigned higher probabilities to the actual words.</li>
+            <li>It was less surprised by what came next.</li>
+            <li>Its predictions align closely with the natural distribution of human language.</li>
+          </ul>
+        </div>
+
+        <!-- Card 3: What If Probability is 0? -->
+        <div class="card card-white intuition-card">
+          <div class="box-vine box-vine-tl"></div>
+          <div class="card-icon-header">⚠️</div>
+          <h3 class="card-mini-title">What If a Token Has Probability P = 0?</h3>
+          <p>
+            If a model thinks an actual word had a 0% chance of appearing:
+          </p>
+          <div class="formula-box formula-box-compact">
+            <strong>Step 1:</strong> 1 ÷ 0 = Impossible! (Division by zero = ∞)<br>
+            <strong>Step 2:</strong> 124.7 × 51.21 × ∞ = <strong>∞</strong><br>
+            <strong>Step 3:</strong> (∞)^(1/3) = <strong>∞</strong><br>
+            <span style="color: #c2410c; font-weight: 700;">Result: Perplexity = ∞</span>
+          </div>
+          <p>
+            The entire sentence perplexity explodes to infinity! That is why language models never assign an exact 0 probability to any token.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="footer-leaf">🌿 🌸 🍃</div>
+      <p class="footer-title">Perplexity Explorer</p>
+      <p class="footer-text">
+        Crafted with botanical pastel aesthetics, border-weaving vines, and clear step-by-step arithmetic.
+      </p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
