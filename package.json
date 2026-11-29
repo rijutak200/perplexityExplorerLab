@@ -1,6 +1,7 @@
 {
   "name": "perplexity-explorer",
   "version": "1.0.0",
+  "type": "module",
   "description": "Interactive Perplexity Explorer with Botanical Pastel Green Theme and Flower Blooming Animations",
   "scripts": {
     "dev": "vite",

@@ -44,7 +44,7 @@
 
       <!-- Audio Mute/Unmute Toggle for Bloom Chimes -->
       <div class="audio-control-bar">
-        <button id="soundToggleBtn" class="sound-toggle-btn" title="Toggle flower blooming sound effects">
+        <button type="button" id="soundToggleBtn" class="sound-toggle-btn" title="Toggle flower blooming sound effects">
           <span class="sound-icon">🔔</span> <span class="sound-text">Sound Effects: On</span>
         </button>
       </div>
@@ -76,49 +76,51 @@
           </label>
           <div class="preset-group">
             <span class="preset-label">Presets:</span>
-            <button class="preset-chip active" data-preset="python">🐍 I love Python</button>
-            <button class="preset-chip" data-preset="coffee">☕ Warm Coffee</button>
-            <button class="preset-chip" data-preset="cat">🐱 Cat on Mat</button>
-            <button class="preset-chip" data-preset="moon">🌕 Astronaut on Moon</button>
-            <button class="preset-chip" data-preset="elephant">🐘 Flying Elephants (Wild Surprisal)</button>
+            <button type="button" class="preset-chip active" data-preset="python">🐍 I love Python</button>
+            <button type="button" class="preset-chip" data-preset="coffee">☕ Warm Coffee</button>
+            <button type="button" class="preset-chip" data-preset="cat">🐱 Cat on Mat</button>
+            <button type="button" class="preset-chip" data-preset="moon">🌕 Astronaut on Moon</button>
+            <button type="button" class="preset-chip" data-preset="elephant">🐘 Flying Elephants (Wild Surprisal)</button>
           </div>
         </div>
 
-        <div class="input-action-row">
-          <textarea id="sentenceInput" class="sentence-input" rows="3" 
-                 placeholder="Type any sentence or multiple sentences here (e.g. 'I love Python. It is clean and readable.')...">I love Python</textarea>
-          
-          <div class="input-buttons-column">
-            <!-- Flower Blooming Button: Tokenize & Analyze -->
-            <button id="analyzeBtn" class="flower-btn flower-btn-primary" title="Click to bloom petals & tokenize!">
-              <div class="flower-bud-wrapper">
-                <div class="bud-calyx"></div>
-                <div class="bud-petals"></div>
-              </div>
-              <span class="btn-text">Bloom & Read</span>
-            </button>
-            <button id="clearInputBtn" class="flower-btn flower-btn-sm flower-btn-ghost" title="Clear text">
-              <span>✕ Clear</span>
-            </button>
+        <form id="sentenceForm" class="sentence-form" onsubmit="event.preventDefault(); return false;">
+          <div class="input-action-row">
+            <textarea id="sentenceInput" class="sentence-input" rows="3" 
+                   placeholder="Type any sentence or multiple sentences here (e.g. 'I love Python. It is clean and readable.')...">I love Python</textarea>
+            
+            <div class="input-buttons-column">
+              <!-- Flower Blooming Button: Tokenize & Analyze -->
+              <button type="button" id="analyzeBtn" class="flower-btn flower-btn-primary" title="Click to bloom petals & tokenize!">
+                <div class="flower-bud-wrapper">
+                  <div class="bud-calyx"></div>
+                  <div class="bud-petals"></div>
+                </div>
+                <span class="btn-text">Bloom & Read</span>
+              </button>
+              <button type="button" id="clearInputBtn" class="flower-btn flower-btn-sm flower-btn-ghost" title="Clear text">
+                <span>✕ Clear</span>
+              </button>
+            </div>
           </div>
-        </div>
+        </form>
 
         <!-- Reader Controls -->
         <div class="reader-toolbar">
           <div class="playback-controls">
-            <button id="prevTokenBtn" class="flower-btn flower-btn-sm" title="Step backward">
+            <button type="button" id="prevTokenBtn" class="flower-btn flower-btn-sm" title="Step backward">
               <span class="flower-mini-bud"></span>
               <span class="btn-text">⏮️ Previous</span>
             </button>
-            <button id="playPauseBtn" class="flower-btn flower-btn-sm flower-btn-accent" title="Auto-advance tokens">
+            <button type="button" id="playPauseBtn" class="flower-btn flower-btn-sm flower-btn-accent" title="Auto-advance tokens">
               <span class="flower-mini-bud"></span>
               <span class="btn-text" id="playBtnText">▶️ Auto Play</span>
             </button>
-            <button id="nextTokenBtn" class="flower-btn flower-btn-sm" title="Step forward to next token">
+            <button type="button" id="nextTokenBtn" class="flower-btn flower-btn-sm" title="Step forward to next token">
               <span class="flower-mini-bud"></span>
               <span class="btn-text">Next ⏭️</span>
             </button>
-            <button id="resetReaderBtn" class="flower-btn flower-btn-sm flower-btn-ghost" title="Reset reader to beginning">
+            <button type="button" id="resetReaderBtn" class="flower-btn flower-btn-sm flower-btn-ghost" title="Reset reader to beginning">
               <span class="flower-mini-bud"></span>
               <span class="btn-text">🔄 Reset</span>
             </button>
@@ -281,10 +283,10 @@
           <!-- Quick presets for the sandbox -->
           <div class="sandbox-presets">
             <span class="preset-label">Quick Setups:</span>
-            <button class="pill-btn active" id="presetPythonBtn" title="Load I love Python (0.00802, 0.01953, 6.39e-5)">🐍 'I love Python' Example</button>
-            <button class="pill-btn" id="presetLowPPLBtn" title="High probabilities = low perplexity">🌟 Predictable (Low PPL)</button>
-            <button class="pill-btn" id="presetDiceBtn" title="6-sided fair dice roll (P=1/6 each)">🎲 Fair Dice (PPL=6)</button>
-            <button class="pill-btn" id="resetSandboxBtn" title="Reset to default 3 tokens">🌱 Reset to 3</button>
+            <button type="button" class="pill-btn active" id="presetPythonBtn" title="Load I love Python (0.00802, 0.01953, 6.39e-5)">🐍 'I love Python' Example</button>
+            <button type="button" class="pill-btn" id="presetLowPPLBtn" title="High probabilities = low perplexity">🌟 Predictable (Low PPL)</button>
+            <button type="button" class="pill-btn" id="presetDiceBtn" title="6-sided fair dice roll (P=1/6 each)">🎲 Fair Dice (PPL=6)</button>
+            <button type="button" class="pill-btn" id="resetSandboxBtn" title="Reset to default 3 tokens">🌱 Reset to 3</button>
           </div>
         </div>
 
@@ -295,7 +297,7 @@
 
         <!-- Add Token Flower Button (crazy bloom animation!) -->
         <div class="add-token-wrapper">
-          <button id="addTokenBtn" class="flower-btn flower-btn-bloom" title="Bloom petals & add a new token! (Max 15)">
+          <button type="button" id="addTokenBtn" class="flower-btn flower-btn-bloom" title="Bloom petals & add a new token! (Max 15)">
             <div class="flower-bud-wrapper">
               <div class="bud-calyx"></div>
               <div class="bud-petals"></div>
@@ -531,7 +533,7 @@
           <div class="calc-prompt">
             Want to see these exact 3 steps written out for whatever you typed in Section 2?
           </div>
-          <button id="calcMyCustomBtn" class="flower-btn flower-btn-bloom" title="Generate custom math breakdown with petals!">
+          <button type="button" id="calcMyCustomBtn" class="flower-btn flower-btn-bloom" title="Generate custom math breakdown with petals!">
             <div class="flower-bud-wrapper">
               <div class="bud-calyx"></div>
               <div class="bud-petals"></div>
@@ -619,6 +621,6 @@
     </footer>
   </div>
 
-  <script src="app.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

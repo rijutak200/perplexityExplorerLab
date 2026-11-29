@@ -307,6 +307,13 @@ function animateParticles() {
 }
 
 function triggerButtonBloom(btn, clickEvent) {
+  if (!btn) return;
+  const now = Date.now();
+  if (btn._lastBloom && (now - btn._lastBloom) < 150) {
+    return;
+  }
+  btn._lastBloom = now;
+
   // Force restart button pulse animation
   btn.classList.remove('is-bloomed');
   void btn.offsetWidth;
@@ -843,26 +850,31 @@ function renderTopNextPredictions() {
 }
 
 function loadSentence(sentence) {
-  stopAutoPlay();
-  const trimmed = sentence.trim();
-  
-  let matched = null;
-  for (const key in PRESETS) {
-    if (PRESETS[key].sentence.toLowerCase() === trimmed.toLowerCase()) {
-      matched = PRESETS[key];
-      break;
+  try {
+    stopAutoPlay();
+    const trimmed = (sentence || '').trim();
+    if (!trimmed) return;
+    
+    let matched = null;
+    for (const key in PRESETS) {
+      if (PRESETS[key].sentence.toLowerCase() === trimmed.toLowerCase()) {
+        matched = PRESETS[key];
+        break;
+      }
     }
-  }
 
-  if (matched) {
-    currentDataset = matched;
-  } else {
-    currentDataset = evaluateArbitrarySentence(trimmed) || PRESETS.python;
-  }
+    if (matched) {
+      currentDataset = matched;
+    } else {
+      currentDataset = evaluateArbitrarySentence(trimmed) || PRESETS.python;
+    }
 
-  renderTokenRibbon();
-  goToStep(0);
-  renderTopNextPredictions();
+    renderTokenRibbon();
+    goToStep(0);
+    renderTopNextPredictions();
+  } catch (err) {
+    console.error('Error loading sentence:', err);
+  }
 }
 
 // =============================================================================
@@ -885,14 +897,18 @@ function renderSandboxInputs() {
     const row = document.createElement('div');
     row.className = 'token-row';
 
+    const formattedProb = t.prob < 0.0001 ? t.prob.toExponential(3) : t.prob;
+    const pct = t.prob * 100;
+    const formattedPct = pct < 0.01 ? `${pct.toExponential(2)}%` : `${pct.toFixed(2)}%`;
+
     row.innerHTML = `
       <div class="token-idx-badge">#${idx + 1}</div>
       <input type="text" class="input-token-text" data-idx="${idx}" value="${t.token}" placeholder="Token text..." />
       <div class="prob-input-wrapper">
-        <input type="number" step="0.00001" min="0.000001" max="1.0" class="input-token-prob" data-idx="${idx}" value="${t.prob}" />
-        <span class="prob-percent-tag">${(t.prob * 100).toFixed(2)}%</span>
+        <input type="number" step="any" min="0" max="1" inputmode="decimal" class="input-token-prob" data-idx="${idx}" value="${formattedProb}" />
+        <span class="prob-percent-tag">${formattedPct}</span>
       </div>
-      <button class="btn-remove-token" data-idx="${idx}" title="Remove token" ${sandboxTokens.length <= 1 ? 'disabled' : ''}>
+      <button type="button" class="btn-remove-token" data-idx="${idx}" title="Remove token" ${sandboxTokens.length <= 1 ? 'disabled' : ''}>
         ✕
       </button>
     `;
@@ -905,11 +921,28 @@ function renderSandboxInputs() {
 
     const probInput = row.querySelector('.input-token-prob');
     probInput.addEventListener('input', (e) => {
-      let val = parseFloat(e.target.value);
+      const raw = e.target.value.trim();
+      if (raw === '' || isNaN(parseFloat(raw))) {
+        return; // Don't disrupt ongoing typing like "0."
+      }
+      let val = parseFloat(raw);
+      if (val <= 0) val = 0.000001;
+      if (val > 1.0) val = 1.0;
+      sandboxTokens[idx].prob = val;
+      const currentPct = val * 100;
+      row.querySelector('.prob-percent-tag').textContent = currentPct < 0.01 ? `${currentPct.toExponential(2)}%` : `${currentPct.toFixed(2)}%`;
+      recalculateSandbox();
+    });
+
+    probInput.addEventListener('blur', (e) => {
+      const raw = e.target.value.trim();
+      let val = parseFloat(raw);
       if (isNaN(val) || val <= 0) val = 0.00001;
       if (val > 1.0) val = 1.0;
       sandboxTokens[idx].prob = val;
-      row.querySelector('.prob-percent-tag').textContent = `${(val * 100).toFixed(2)}%`;
+      probInput.value = val < 0.0001 ? val.toExponential(3) : val;
+      const currentPct = val * 100;
+      row.querySelector('.prob-percent-tag').textContent = currentPct < 0.01 ? `${currentPct.toExponential(2)}%` : `${currentPct.toFixed(2)}%`;
       recalculateSandbox();
     });
 
@@ -999,7 +1032,8 @@ function recalculateSandbox() {
 function renderSandboxStepCard(N, productInverse, finalPPL) {
   const stepsContainer = document.getElementById('sandboxMathSteps');
   const invStr = sandboxTokens.map(t => {
-    const inv = 1 / t.prob;
+    const p = Math.max(0.000001, Math.min(1.0, t.prob || 0.00001));
+    const inv = 1 / p;
     return inv > 10000 ? inv.toExponential(2) : inv.toFixed(1);
   }).join(' × ');
 
@@ -1093,11 +1127,12 @@ function renderCustomCalculationBreakdown() {
 // =============================================================================
 
 function initApp() {
-  // 1. Render content box creepers and border vines
-  renderBoxCreepers();
+  try {
+    // 1. Render content box creepers and border vines
+    renderBoxCreepers();
 
-  // 2. Setup crazy flower blooming buttons
-  setupFlowerButtons();
+    // 2. Setup crazy flower blooming buttons
+    setupFlowerButtons();
 
   // 3. Audio toggle
   const soundBtn = document.getElementById('soundToggleBtn');
@@ -1112,6 +1147,15 @@ function initApp() {
   // 4. Analyze Button (Bloom & Read) and Multi-Sentence Input Listeners
   const sentenceInput = document.getElementById('sentenceInput');
   const analyzeBtn = document.getElementById('analyzeBtn');
+  const sentenceForm = document.getElementById('sentenceForm');
+
+  if (sentenceForm && sentenceInput) {
+    sentenceForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (analyzeBtn) triggerButtonBloom(analyzeBtn, e);
+      loadSentence(sentenceInput.value);
+    });
+  }
 
   if (analyzeBtn && sentenceInput) {
     analyzeBtn.addEventListener('click', (e) => {
@@ -1250,10 +1294,13 @@ function initApp() {
     }
   });
 
-  // Initial Boot
-  loadSentence("I love Python");
-  renderSandboxInputs();
-  recalculateSandbox();
+    // Initial Boot
+    loadSentence("I love Python");
+    renderSandboxInputs();
+    recalculateSandbox();
+  } catch (err) {
+    console.error('Perplexity Explorer init error:', err);
+  }
 }
 
 // Ensure execution on localhost, Vercel, and every browser environment
