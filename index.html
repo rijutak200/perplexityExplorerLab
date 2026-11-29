@@ -85,25 +85,22 @@
         </div>
 
         <div class="input-action-row">
-          <input type="text" id="sentenceInput" class="sentence-input" 
-                 value="I love Python" 
-                 placeholder="Type any sentence here to inspect token probabilities..." />
+          <textarea id="sentenceInput" class="sentence-input" rows="3" 
+                 placeholder="Type any sentence or multiple sentences here (e.g. 'I love Python. It is clean and readable.')...">I love Python</textarea>
           
-          <!-- Flower Blooming Button: Tokenize & Analyze -->
-          <button id="analyzeBtn" class="flower-btn flower-btn-primary" title="Click to bloom & tokenize sentence!">
-            <div class="flower-bud-wrapper">
-              <div class="bud-calyx"></div>
-              <div class="bud-petals"></div>
-              <div class="bloomed-flower">
-                <span class="petal p1"></span><span class="petal p2"></span>
-                <span class="petal p3"></span><span class="petal p4"></span>
-                <span class="petal p5"></span><span class="petal p6"></span>
-                <span class="petal p7"></span><span class="petal p8"></span>
-                <span class="flower-core"></span>
+          <div class="input-buttons-column">
+            <!-- Flower Blooming Button: Tokenize & Analyze -->
+            <button id="analyzeBtn" class="flower-btn flower-btn-primary" title="Click to bloom petals & tokenize!">
+              <div class="flower-bud-wrapper">
+                <div class="bud-calyx"></div>
+                <div class="bud-petals"></div>
               </div>
-            </div>
-            <span class="btn-text">Bloom & Read</span>
-          </button>
+              <span class="btn-text">Bloom & Read</span>
+            </button>
+            <button id="clearInputBtn" class="flower-btn flower-btn-sm flower-btn-ghost" title="Clear text">
+              <span>✕ Clear</span>
+            </button>
+          </div>
         </div>
 
         <!-- Reader Controls -->
@@ -298,17 +295,10 @@
 
         <!-- Add Token Flower Button (crazy bloom animation!) -->
         <div class="add-token-wrapper">
-          <button id="addTokenBtn" class="flower-btn flower-btn-bloom" title="Bloom a new token into the garden! (Max 15)">
+          <button id="addTokenBtn" class="flower-btn flower-btn-bloom" title="Bloom petals & add a new token! (Max 15)">
             <div class="flower-bud-wrapper">
               <div class="bud-calyx"></div>
               <div class="bud-petals"></div>
-              <div class="bloomed-flower">
-                <span class="petal p1"></span><span class="petal p2"></span>
-                <span class="petal p3"></span><span class="petal p4"></span>
-                <span class="petal p5"></span><span class="petal p6"></span>
-                <span class="petal p7"></span><span class="petal p8"></span>
-                <span class="flower-core"></span>
-              </div>
             </div>
             <span class="btn-text">🌸 Add Token</span>
           </button>
@@ -541,17 +531,10 @@
           <div class="calc-prompt">
             Want to see these exact 3 steps written out for whatever you typed in Section 2?
           </div>
-          <button id="calcMyCustomBtn" class="flower-btn flower-btn-bloom" title="Generate custom math breakdown">
+          <button id="calcMyCustomBtn" class="flower-btn flower-btn-bloom" title="Generate custom math breakdown with petals!">
             <div class="flower-bud-wrapper">
               <div class="bud-calyx"></div>
               <div class="bud-petals"></div>
-              <div class="bloomed-flower">
-                <span class="petal p1"></span><span class="petal p2"></span>
-                <span class="petal p3"></span><span class="petal p4"></span>
-                <span class="petal p5"></span><span class="petal p6"></span>
-                <span class="petal p7"></span><span class="petal p8"></span>
-                <span class="flower-core"></span>
-              </div>
             </div>
             <span class="btn-text">🌸 Show My Custom Math Steps</span>
           </button>

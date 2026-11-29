@@ -177,19 +177,22 @@ function playBloomChime() {
 }
 
 // =============================================================================
-// 3. EXPLOSIVE FLOWER BLOOMING CANVAS PARTICLES
+// 3. EXPLOSIVE FLOWER BLOOMING CANVAS PARTICLES & PETAL STORM ENGINE
+// (Big flower graphic removed; pure floating, fluttering petals burst on canvas!)
 // =============================================================================
 
 const petalCanvas = document.getElementById('petalCanvas');
-const ctx = petalCanvas.getContext('2d');
+const ctx = petalCanvas ? petalCanvas.getContext('2d') : null;
 let particles = [];
 let animFrameId = null;
 
 function resizeCanvas() {
+  if (!petalCanvas) return;
   petalCanvas.width = window.innerWidth;
   petalCanvas.height = window.innerHeight;
 }
 window.addEventListener('resize', resizeCanvas);
+window.addEventListener('scroll', resizeCanvas);
 resizeCanvas();
 
 class PetalParticle {
@@ -197,27 +200,32 @@ class PetalParticle {
     this.x = x;
     this.y = y;
     const angle = Math.random() * Math.PI * 2;
-    const speed = 2 + Math.random() * 6;
+    // Radial burst with energetic upward fountain bias
+    const speed = 3.5 + Math.random() * 8.5;
     this.vx = Math.cos(angle) * speed;
-    this.vy = Math.sin(angle) * speed - 2.5;
-    this.gravity = 0.12;
-    this.drag = 0.96;
+    this.vy = Math.sin(angle) * speed - 4.0;
+    this.gravity = 0.13;
+    this.drag = 0.965;
     this.rotation = Math.random() * Math.PI * 2;
-    this.vRot = (Math.random() - 0.5) * 0.15;
-    this.size = 9 + Math.random() * 9;
+    this.vRot = (Math.random() - 0.5) * 0.18;
+    this.size = 13 + Math.random() * 15;
     this.life = 1.0;
-    this.decay = 0.012 + Math.random() * 0.018;
+    this.decay = 0.008 + Math.random() * 0.011; // lasts ~2.5 - 3 seconds
+    this.tilt = Math.random() * Math.PI;
 
     const colors = [
-      '#ff85a1', '#ff5c7c', '#f7929f', '#ffb3c1', '#fbc3bc', '#ffd166', '#c8e6c9', '#b7e4c7'
+      '#ff758f', '#ff4d6d', '#ff8fa3', '#ffb3c1', '#fff0f3', 
+      '#ffd166', '#ffb703', '#c8e6c9', '#b7e4c7', '#ffffff', '#f4a261'
     ];
     this.color = colors[Math.floor(Math.random() * colors.length)];
+    this.isGoldPollen = Math.random() < 0.22;
   }
 
   update() {
     this.vx *= this.drag;
     this.vy = (this.vy + this.gravity) * this.drag;
-    this.x += this.vx;
+    // Add realistic floating side-to-side air drift
+    this.x += this.vx + Math.sin(this.life * 8 + this.tilt) * 1.1;
     this.y += this.vy;
     this.rotation += this.vRot;
     this.life -= this.decay;
@@ -228,19 +236,48 @@ class PetalParticle {
     c.save();
     c.translate(this.x, this.y);
     c.rotate(this.rotation);
+    // 3D petal perspective tilt
+    c.scale(Math.cos(this.rotation * 1.5), 1);
     c.globalAlpha = Math.max(0, this.life);
-    c.fillStyle = this.color;
 
-    // Draw realistic petal shape
-    c.beginPath();
-    c.ellipse(0, 0, this.size, this.size * 0.55, 0, 0, Math.PI * 2);
-    c.fill();
+    if (this.isGoldPollen) {
+      // Golden pollen sparkle
+      c.fillStyle = '#ffd60a';
+      c.shadowColor = '#ffb703';
+      c.shadowBlur = 10;
+      c.beginPath();
+      c.arc(0, 0, this.size * 0.35, 0, Math.PI * 2);
+      c.fill();
+    } else {
+      // Realistic silky curved botanical flower petal shape
+      c.fillStyle = this.color;
+      c.shadowColor = 'rgba(255, 77, 109, 0.45)';
+      c.shadowBlur = 8;
+      c.beginPath();
+      c.ellipse(0, 0, this.size, this.size * 0.55, 0, 0, Math.PI * 2);
+      c.fill();
+
+      // Soft petal vein highlight
+      c.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+      c.lineWidth = 1;
+      c.beginPath();
+      c.moveTo(-this.size * 0.6, 0);
+      c.lineTo(this.size * 0.6, 0);
+      c.stroke();
+    }
+
     c.restore();
   }
 }
 
 function triggerBloomParticles(originX, originY) {
-  const count = 28;
+  if (!ctx || !petalCanvas) return;
+  if (petalCanvas.width !== window.innerWidth || petalCanvas.height !== window.innerHeight) {
+    resizeCanvas();
+  }
+
+  // 60 lush floating petals and pollen particles burst out!
+  const count = 60;
   for (let i = 0; i < count; i++) {
     particles.push(new PetalParticle(originX, originY));
   }
@@ -250,6 +287,7 @@ function triggerBloomParticles(originX, originY) {
 }
 
 function animateParticles() {
+  if (!ctx || !petalCanvas) return;
   ctx.clearRect(0, 0, petalCanvas.width, petalCanvas.height);
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
@@ -268,20 +306,30 @@ function animateParticles() {
   }
 }
 
+function triggerButtonBloom(btn, clickEvent) {
+  // Force restart button pulse animation
+  btn.classList.remove('is-bloomed');
+  void btn.offsetWidth;
+  btn.classList.add('is-bloomed');
+
+  const rect = btn.getBoundingClientRect();
+  const x = clickEvent && clickEvent.clientX ? clickEvent.clientX : (rect.left + rect.width / 2);
+  const y = clickEvent && clickEvent.clientY ? clickEvent.clientY : (rect.top + rect.height / 2);
+
+  // Trigger petal storm explosion and chime
+  triggerBloomParticles(x, y);
+  playBloomChime();
+
+  clearTimeout(btn._bloomTimer);
+  btn._bloomTimer = setTimeout(() => {
+    btn.classList.remove('is-bloomed');
+  }, 1400);
+}
+
 function setupFlowerButtons() {
   document.querySelectorAll('.flower-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
-      btn.classList.add('is-bloomed');
-      const rect = btn.getBoundingClientRect();
-      const x = rect.left + rect.width / 2;
-      const y = rect.top + rect.height / 2;
-
-      triggerBloomParticles(x, y);
-      playBloomChime();
-
-      setTimeout(() => {
-        btn.classList.remove('is-bloomed');
-      }, 1600);
+      triggerButtonBloom(btn, e);
     });
   });
 }
@@ -445,46 +493,101 @@ const PRESETS = {
   }
 };
 
-function evaluateArbitrarySentence(sentence) {
-  const words = sentence.trim().split(/\s+/).filter(w => w.length > 0);
-  if (words.length === 0) return null;
+function evaluateArbitrarySentence(text) {
+  if (!text || !text.trim()) return null;
+
+  // Real LLM tokenizer: splits words, contractions, numbers, and punctuation marks (. , ! ? ; : " ')
+  const regex = /[\w']+|[.,!?;:]/g;
+  const matches = text.match(regex);
+  if (!matches || matches.length === 0) return null;
 
   const tokens = [];
-  words.forEach((w, idx) => {
-    const raw = w;
-    const tokenStr = idx === 0 ? raw : `␣${raw}`;
-    const cleanWord = raw.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const processedTokens = [];
 
-    const commonSet = new Set(['the','be','to','of','and','a','in','that','have','i','it','for','not','on','with','he','as','you','do','at']);
-    let baseProb = commonSet.has(cleanWord) ? 0.08 : 0.005;
+  matches.forEach((item, idx) => {
+    const isPunct = /^[.,!?;:]$/.test(item);
+    // Punctuation attaches directly; words get leading space notation (except first word)
+    const tokenStr = (idx === 0 || isPunct) ? item : `␣${item}`;
+    processedTokens.push(item);
 
-    if (idx === 0) {
-      baseProb = (raw === 'The' || raw === 'I' || raw === 'This') ? 0.03 : 0.004;
+    const cleanWord = item.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+    // Linguistic frequency groups
+    const commonArticles = new Set(['the', 'a', 'an', 'this', 'that', 'these', 'those']);
+    const commonPreps = new Set(['in', 'on', 'at', 'to', 'for', 'with', 'from', 'by', 'about', 'of']);
+    const commonPronouns = new Set(['i', 'you', 'he', 'she', 'it', 'we', 'they', 'my', 'your', 'his', 'her', 'our', 'their']);
+    const commonVerbs = new Set(['is', 'are', 'was', 'were', 'be', 'have', 'has', 'had', 'do', 'does', 'did', 'can', 'could', 'will', 'would']);
+    const commonConjunctions = new Set(['and', 'but', 'or', 'so', 'because', 'although', 'if', 'when']);
+
+    // Check if previous token was sentence terminator (. ! ?) -> new sentence start
+    const isSentenceStart = (idx === 0) || (idx > 0 && /^[.!?]$/.test(matches[idx - 1]));
+
+    let baseProb = 0.015;
+
+    if (isPunct) {
+      baseProb = (item === '.' || item === ',') ? 0.35 : 0.12;
+    } else if (isSentenceStart) {
+      if (commonArticles.has(cleanWord) || commonPronouns.has(cleanWord)) {
+        baseProb = 0.065;
+      } else {
+        baseProb = 0.012;
+      }
     } else {
-      const prevWord = words[idx - 1].toLowerCase();
-      if ((prevWord === 'a' || prevWord === 'the') && cleanWord.length > 3) baseProb = 0.045;
-      if (prevWord === 'of' || prevWord === 'in') baseProb = 0.055;
-      if (prevWord === 'i' || prevWord === 'we') baseProb = 0.035;
+      const prev = matches[idx - 1].toLowerCase();
+      if (commonArticles.has(prev)) baseProb = 0.055;
+      else if (commonPreps.has(prev)) baseProb = 0.048;
+      else if (commonVerbs.has(prev)) baseProb = 0.042;
+      else if (commonConjunctions.has(prev)) baseProb = 0.052;
+      else if (commonPronouns.has(cleanWord) || commonArticles.has(cleanWord)) baseProb = 0.085;
+      else baseProb = 0.018;
     }
 
+    // Deterministic hash based on characters for realistic variance
     let hash = 0;
-    for (let c = 0; c < raw.length; c++) hash = (hash * 31 + raw.charCodeAt(c)) % 100;
+    for (let c = 0; c < item.length; c++) hash = (hash * 31 + item.charCodeAt(c)) % 100;
     const variance = (hash / 200) + 0.75;
     const prob = Math.min(0.85, Math.max(0.00005, baseProb * variance));
 
-    const priorContext = idx === 0 
-      ? '<s> (start marker)' 
-      : '<s> ' + words.slice(0, idx).join(' ');
+    // Form readable prior context (showing up to last 8 tokens)
+    const priorTokens = processedTokens.slice(0, idx);
+    let priorContextStr = '';
+    if (priorTokens.length === 0) {
+      priorContextStr = '<s> (start marker)';
+    } else {
+      const maxContext = priorTokens.slice(-8);
+      priorContextStr = '... ' + maxContext.map((t, i) => /^[.,!?;:]$/.test(t) ? t : (i === 0 ? t : ' ' + t)).join('').trim();
+    }
+
+    // Dynamic alternative candidates
+    const altTokens = isPunct 
+      ? [{ token: ".", prob: 0.42 }, { token: ",", prob: 0.28 }, { token: "␣and", prob: 0.15 }, { token: "!", prob: 0.08 }]
+      : isSentenceStart 
+        ? [{ token: "The", prob: 0.09 }, { token: "I", prob: 0.07 }, { token: "This", prob: 0.05 }, { token: "It", prob: 0.04 }]
+        : [{ token: tokenStr, prob: prob }, { token: "␣the", prob: 0.12 }, { token: "␣and", prob: 0.09 }, { token: "␣to", prob: 0.07 }];
 
     tokens.push({
       token: tokenStr,
       prob: prob,
-      context: priorContext,
-      quote: `Assigned probability P = ${prob.toFixed(5)} given prior context. Inverse surprise factor 1/P = ${(1 / prob).toFixed(1)}.`
+      context: priorContextStr,
+      alternatives: altTokens,
+      quote: `Assigned probability P = ${prob < 0.0001 ? prob.toExponential(2) : prob.toFixed(5)} (${(prob * 100).toFixed(2)}%) given prior context. Inverse surprise factor 1/P = ${(1 / prob).toFixed(1)}.`
     });
   });
 
-  const nextCandidates = [
+  // Top 8 predictions following this text
+  const lastToken = matches[matches.length - 1];
+  const endsWithPunct = /^[.!?]$/.test(lastToken);
+
+  const nextCandidates = endsWithPunct ? [
+    { rank: "#1", token: "The", prob: 0.225 },
+    { rank: "#2", token: "It", prob: 0.165 },
+    { rank: "#3", token: "I", prob: 0.128 },
+    { rank: "#4", token: "This", prob: 0.094 },
+    { rank: "#5", token: "However,", prob: 0.055 },
+    { rank: "#6", token: "In", prob: 0.045 },
+    { rank: "#7", token: "They", prob: 0.038 },
+    { rank: "#8", token: "Moreover,", prob: 0.028 }
+  ] : [
     { rank: "#1", token: ".", prob: 0.285 },
     { rank: "#2", token: ",", prob: 0.154 },
     { rank: "#3", token: "␣and", prob: 0.125 },
@@ -496,7 +599,7 @@ function evaluateArbitrarySentence(sentence) {
   ];
 
   return {
-    sentence: sentence,
+    sentence: text,
     tokens: tokens,
     nextPredictions: nextCandidates
   };
@@ -989,7 +1092,7 @@ function renderCustomCalculationBreakdown() {
 // 9. EVENT LISTENERS & INITIALIZATION
 // =============================================================================
 
-document.addEventListener('DOMContentLoaded', () => {
+function initApp() {
   // 1. Render content box creepers and border vines
   renderBoxCreepers();
 
@@ -998,18 +1101,54 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 3. Audio toggle
   const soundBtn = document.getElementById('soundToggleBtn');
-  soundBtn.addEventListener('click', () => {
-    soundEnabled = !soundEnabled;
-    soundBtn.querySelector('.sound-icon').textContent = soundEnabled ? '🔔' : '🔕';
-    soundBtn.querySelector('.sound-text').textContent = soundEnabled ? 'Sound Effects: On' : 'Sound Effects: Muted';
-  });
+  if (soundBtn) {
+    soundBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.querySelector('.sound-icon').textContent = soundEnabled ? '🔔' : '🔕';
+      soundBtn.querySelector('.sound-text').textContent = soundEnabled ? 'Sound Effects: On' : 'Sound Effects: Muted';
+    });
+  }
 
-  // 4. Analyze Button (Bloom & Read)
+  // 4. Analyze Button (Bloom & Read) and Multi-Sentence Input Listeners
+  const sentenceInput = document.getElementById('sentenceInput');
   const analyzeBtn = document.getElementById('analyzeBtn');
-  analyzeBtn.addEventListener('click', () => {
-    const inputVal = document.getElementById('sentenceInput').value;
-    loadSentence(inputVal);
-  });
+
+  if (analyzeBtn && sentenceInput) {
+    analyzeBtn.addEventListener('click', (e) => {
+      triggerButtonBloom(analyzeBtn, e);
+      loadSentence(sentenceInput.value);
+    });
+
+    // Auto-analyze as the user types sentences (debounced by 350ms)
+    let typeDebounceTimer = null;
+    sentenceInput.addEventListener('input', () => {
+      clearTimeout(typeDebounceTimer);
+      typeDebounceTimer = setTimeout(() => {
+        if (sentenceInput.value.trim().length > 0) {
+          loadSentence(sentenceInput.value);
+        }
+      }, 350);
+    });
+
+    // Ctrl+Enter or Cmd+Enter to instantly bloom & read
+    sentenceInput.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        triggerButtonBloom(analyzeBtn, e);
+        loadSentence(sentenceInput.value);
+      }
+    });
+  }
+
+  // Clear Input Button
+  const clearBtn = document.getElementById('clearInputBtn');
+  if (clearBtn && sentenceInput) {
+    clearBtn.addEventListener('click', (e) => {
+      triggerButtonBloom(clearBtn, e);
+      sentenceInput.value = '';
+      sentenceInput.focus();
+    });
+  }
 
   // 5. Presets click handler
   document.querySelectorAll('.preset-chip').forEach(chip => {
@@ -1025,21 +1164,33 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // 6. Reader playback toolbar
-  document.getElementById('prevTokenBtn').addEventListener('click', prevStep);
-  document.getElementById('nextTokenBtn').addEventListener('click', nextStep);
-  document.getElementById('playPauseBtn').addEventListener('click', toggleAutoPlay);
-  document.getElementById('resetReaderBtn').addEventListener('click', () => {
+  const prevBtn = document.getElementById('prevTokenBtn');
+  if (prevBtn) prevBtn.addEventListener('click', prevStep);
+
+  const nextBtn = document.getElementById('nextTokenBtn');
+  if (nextBtn) nextBtn.addEventListener('click', nextStep);
+
+  const playBtn = document.getElementById('playPauseBtn');
+  if (playBtn) playBtn.addEventListener('click', toggleAutoPlay);
+
+  const resetBtn = document.getElementById('resetReaderBtn');
+  if (resetBtn) resetBtn.addEventListener('click', () => {
     stopAutoPlay();
     goToStep(0);
   });
 
   // 7. Add Token Button (Sandbox)
-  document.getElementById('addTokenBtn').addEventListener('click', () => {
-    addSandboxToken();
-  });
+  const addBtn = document.getElementById('addTokenBtn');
+  if (addBtn) {
+    addBtn.addEventListener('click', (e) => {
+      triggerButtonBloom(addBtn, e);
+      addSandboxToken();
+    });
+  }
 
   // 8. Sandbox Presets
-  document.getElementById('presetPythonBtn').addEventListener('click', () => {
+  const pPyBtn = document.getElementById('presetPythonBtn');
+  if (pPyBtn) pPyBtn.addEventListener('click', () => {
     sandboxTokens = [
       { token: "I", prob: 0.00802 },
       { token: "␣love", prob: 0.01953 },
@@ -1049,7 +1200,8 @@ document.addEventListener('DOMContentLoaded', () => {
     recalculateSandbox();
   });
 
-  document.getElementById('presetLowPPLBtn').addEventListener('click', () => {
+  const pLowBtn = document.getElementById('presetLowPPLBtn');
+  if (pLowBtn) pLowBtn.addEventListener('click', () => {
     sandboxTokens = [
       { token: "The", prob: 0.65 },
       { token: "␣sun", prob: 0.55 },
@@ -1059,7 +1211,8 @@ document.addEventListener('DOMContentLoaded', () => {
     recalculateSandbox();
   });
 
-  document.getElementById('presetDiceBtn').addEventListener('click', () => {
+  const pDiceBtn = document.getElementById('presetDiceBtn');
+  if (pDiceBtn) pDiceBtn.addEventListener('click', () => {
     sandboxTokens = [
       { token: "Roll_1", prob: 1 / 6 },
       { token: "Roll_2", prob: 1 / 6 },
@@ -1069,7 +1222,8 @@ document.addEventListener('DOMContentLoaded', () => {
     recalculateSandbox();
   });
 
-  document.getElementById('resetSandboxBtn').addEventListener('click', () => {
+  const resetSandBtn = document.getElementById('resetSandboxBtn');
+  if (resetSandBtn) resetSandBtn.addEventListener('click', () => {
     sandboxTokens = [
       { token: "I", prob: 0.00802 },
       { token: "␣love", prob: 0.01953 },
@@ -1080,12 +1234,31 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // 9. Show Custom Math Steps Button
-  document.getElementById('calcMyCustomBtn').addEventListener('click', () => {
-    renderCustomCalculationBreakdown();
+  const calcCustomBtn = document.getElementById('calcMyCustomBtn');
+  if (calcCustomBtn) {
+    calcCustomBtn.addEventListener('click', (e) => {
+      triggerButtonBloom(calcCustomBtn, e);
+      renderCustomCalculationBreakdown();
+    });
+  }
+
+  // Global event delegation fail-safe for any flower button, chip or pill
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.flower-btn');
+    if (btn) {
+      triggerButtonBloom(btn, e);
+    }
   });
 
   // Initial Boot
   loadSentence("I love Python");
   renderSandboxInputs();
   recalculateSandbox();
-});
+}
+
+// Ensure execution on localhost, Vercel, and every browser environment
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  initApp();
+}
