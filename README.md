@@ -8,14 +8,14 @@ An interactive, educational web exploration into Language Model uncertainty, tok
 
 ### 1. Token-by-Token Sentence Explorer
 - **Step-by-step token reader**: Walk through any sentence token by token.
-- **Internal monologue**: For each token, the model asks and answers:  
+- **Internal monologue**: For each token, the model asks and answers:
   > *“How likely did I think this token was, given the tokens before it?”*
-- **Start Marker (\`<s>\`)**: The first token is predicted from the model's start marker, so every token gets a real probability.
+- **Start Marker (`<s>`)**: The first token is predicted from the model's start marker, so every token gets a real probability.
 - **Token Ribbon**: Color-coded tokens based on confidence:
-  - 🟢 **Expected** (\(P \ge 0.05\))
-  - 🟡 **Moderate** (\(0.005 \le P < 0.05\))
-  - 🔴 **Surprising / Rare** (\(P < 0.005\))
-- **Live Metrics**: Shows Context (\(w_{<i}\)), Current Token (\(w_i\)), Conditional Probability \(P\), Inverse Surprise Factor \(1/P\), Surprisal in bits (\(-\log_2 P\)), and running perplexity.
+  - 🟢 **Expected** ($P \ge 0.05$)
+  - 🟡 **Moderate** ($0.005 \le P < 0.05$)
+  - 🔴 **Surprising / Rare** ($P < 0.005$)
+- **Live Metrics**: Shows Context ($w_{<i}$), Current Token ($w_i$), Conditional Probability ($P$), Inverse Surprise Factor ($1/P$), Surprisal in bits ($-\log_2 P$), and running perplexity.
 
 ### 2. "What Does the Model Predict Next?" (Top 8 Predictions)
 - Displays the top 8 continuation tokens the model predicts right after your sentence.
@@ -38,17 +38,20 @@ An interactive, educational web exploration into Language Model uncertainty, tok
 - **Add Token Button**:
   - Styled as an unbloomed flower bud that **blooms with an explosive petal particle burst** on click!
 - **Live Dynamic Table**:
-  - Columns: `#`, `Token`, `Probability P`, `1 / P`, `\ln P`, `Surprisal -\log_2(P)`, and `Running PPL`.
+  - Columns: `#`, `Token`, `Probability P`, `1 / P`, `ln(P)`, `Surprisal -log₂(P)`, and `Running PPL`.
 - **Step-by-Step Arithmetic Card**:
   - Displays the exact 3-step arithmetic for your custom tokens in real-time.
 
 ### 4. Step-by-Step Manual Calculation Guide
 - Features the exact canonical formula:
-  $$\text{Perplexity} = \left(\frac{1}{P_1} \times \frac{1}{P_2} \times \dots \times \frac{1}{P_N}\right)^{1/N}$$
+
+$$	ext{Perplexity} = \left(rac{1}{P_1} 	imes rac{1}{P_2} 	imes \dots 	imes rac{1}{P_N}
+ight)^{1/N}$$
+
 - Step-by-step arithmetic breakdown:
-  1. **Step 1: Multiply all the \(1/P\) values**: \(124.7 \times 51.21 \times 15650 = 9.99\text{e}+7\)
-  2. **Step 2: Count the tokens**: \(N = 3\)
-  3. **Step 3: Take the \(N\)-th root**: \((9.99\text{e}+7)^{1/3} \approx 464.1\)
+  1. **Step 1: Multiply all the $1/P$ values**: $124.7 	imes 51.21 	imes 15650 = 9.99	ext{e}+7$
+  2. **Step 2: Count the tokens**: $N = 3$
+  3. **Step 3: Take the $N$-th root**: $(9.99	ext{e}+7)^{1/3} pprox 464.1$
 - Plain-English interpretation:
   > *“Perplexity ≈ 464.1: on average the model was as unsure as choosing between about 464.1 equally likely tokens.”*
 - **"Show My Custom Math Steps"**: Dynamically writes out these exact 3 steps for whatever custom values you typed in Section 2!
@@ -66,7 +69,6 @@ An interactive, educational web exploration into Language Model uncertainty, tok
 ---
 
 ## 🚀 How to Run Locally
-
 You can open `index.html` directly in any web browser, or launch a local server:
 
 ```bash
@@ -75,3 +77,4 @@ python3 -m http.server 8080
 ```
 
 Then visit: [http://localhost:8080](http://localhost:8080)
+
